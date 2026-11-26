@@ -37,5 +37,3 @@ test keys inherited from Syncthing v2.1.7. Each exception requires the expected
 file path and either the known PEM body prefix or the exact API key. These test
 keys must never be used in production.
 Keep credentials in local `.env` files, which Git ignores.
-
-`.claude/settings.json` disables Claude Code's commit attribution for this project.

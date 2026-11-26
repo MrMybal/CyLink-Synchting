@@ -19,9 +19,8 @@ deb
 /proto/scripts/protoc-gen-gosyncthing
 /compat.json
 
-# Local credentials and personal Claude Code settings
+# Local credentials
 .env
 .env.*
 !.env.example
 !.env.sample
-/.claude/settings.local.json
