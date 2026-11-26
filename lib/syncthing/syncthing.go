@@ -30,6 +30,7 @@ import (
 	"github.com/syncthing/syncthing/lib/config"
 	"github.com/syncthing/syncthing/lib/connections"
 	"github.com/syncthing/syncthing/lib/connections/registry"
+	"github.com/syncthing/syncthing/lib/cylinkbridge"
 	"github.com/syncthing/syncthing/lib/discover"
 	"github.com/syncthing/syncthing/lib/events"
 	"github.com/syncthing/syncthing/lib/locations"
@@ -57,6 +58,8 @@ type Options struct {
 	ProfilerAddr          string
 	ResetDeltaIdxs        bool
 	DBMaintenanceInterval time.Duration
+	// CylinkBridge, when set, is the CyLink channel of an embedding program (cmd/libsyncthing).
+	CylinkBridge *cylinkbridge.Service
 }
 
 type App struct {
@@ -256,6 +259,14 @@ func (a *App) startup() error {
 	a.Internals = newInternals(m)
 
 	a.mainService.Add(m)
+
+	// CyLink channel: enabled by the CyLink engine that launches this process. Installed before the
+	// connection service starts, so every BEP connection is visible to it.
+	if a.opts.CylinkBridge != nil {
+		a.mainService.Add(a.opts.CylinkBridge)
+	} else if bridgeAddress := os.Getenv("CYLINK_BRIDGE_ADDRESS"); bridgeAddress != "" {
+		a.mainService.Add(cylinkbridge.New(bridgeAddress, os.Getenv("CYLINK_BRIDGE_TOKEN"), a.myID))
+	}
 
 	// The TLS configuration is used for both the listening socket and outgoing
 	// connections.

@@ -28,6 +28,7 @@ import (
 	"buf.build/go/protovalidate"
 	lz4 "github.com/pierrec/lz4/v4"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/wrapperspb"
 
 	"github.com/syncthing/syncthing/internal/gen/bep"
 	"github.com/syncthing/syncthing/internal/protoutil"
@@ -311,6 +312,7 @@ func (c *rawConnection) Start() {
 
 	c.startTime = time.Now().Truncate(time.Second)
 	close(c.started)
+	c.appUp() // CyLink channel
 }
 
 func (c *rawConnection) DeviceID() DeviceID {
@@ -444,6 +446,11 @@ func (c *rawConnection) dispatcherLoop() (err error) {
 		}
 
 		metricDeviceRecvMessages.WithLabelValues(c.idString).Inc()
+
+		if app, ok := msg.(*wrapperspb.BytesValue); ok {
+			c.handleAppData(app.GetValue()) // CyLink channel
+			continue
+		}
 
 		msgContext, err := messageContext(msg)
 		if err != nil {
@@ -918,6 +925,8 @@ func typeOf(msg proto.Message) bep.MessageType {
 		return bep.MessageType_MESSAGE_TYPE_PING
 	case *bep.Close:
 		return bep.MessageType_MESSAGE_TYPE_CLOSE
+	case *wrapperspb.BytesValue:
+		return MessageTypeAppData
 	default:
 		panic("bug: unknown message type")
 	}
@@ -941,6 +950,8 @@ func newMessage(t bep.MessageType) (proto.Message, error) {
 		return new(bep.Ping), nil
 	case bep.MessageType_MESSAGE_TYPE_CLOSE:
 		return new(bep.Close), nil
+	case MessageTypeAppData:
+		return new(wrapperspb.BytesValue), nil
 	default:
 		return nil, errUnknownMessage
 	}
@@ -1018,6 +1029,10 @@ func (c *rawConnection) internalClose(err error) {
 		}
 
 		c.startStopMut.Unlock()
+
+		if !c.startTime.IsZero() {
+			c.appDown() // CyLink channel: only connections that were announced
+		}
 
 		// We don't want to call into the model while holding the
 		// startStopMut.
@@ -1157,6 +1172,8 @@ func messageContext(msg proto.Message) (string, error) {
 		return "ping", nil
 	case *bep.Close:
 		return "close", nil
+	case *wrapperspb.BytesValue:
+		return "cylink-app-data", nil
 	default:
 		return "", errors.New("unknown or empty message")
 	}

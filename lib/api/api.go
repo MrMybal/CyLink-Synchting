@@ -46,6 +46,7 @@ import (
 	"github.com/syncthing/syncthing/internal/slogutil"
 	"github.com/syncthing/syncthing/lib/build"
 	"github.com/syncthing/syncthing/lib/config"
+	"github.com/syncthing/syncthing/lib/cylinkinproc"
 	"github.com/syncthing/syncthing/lib/connections"
 	"github.com/syncthing/syncthing/lib/discover"
 	"github.com/syncthing/syncthing/lib/events"
@@ -140,6 +141,10 @@ func (s *service) WaitForStart() error {
 }
 
 func (s *service) getListener(guiCfg config.GUIConfiguration) (net.Listener, error) {
+	if cylinkinproc.Enabled() {
+		// Embedded in CyLink: the API is reached in memory, not through a socket.
+		return cylinkinproc.NewAPIListener(), nil
+	}
 	httpsCertFile := locations.Get(locations.HTTPSCertFile)
 	httpsKeyFile := locations.Get(locations.HTTPSKeyFile)
 	cert, err := tls.LoadX509KeyPair(httpsCertFile, httpsKeyFile)
