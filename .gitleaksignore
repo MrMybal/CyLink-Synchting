@@ -1,0 +1,36 @@
+# Reviewed findings in the public Syncthing history preceding CyLink.
+# Fingerprints limit each exception to one commit, file, rule and line.
+# New findings are still checked; no commits or rules are excluded wholesale.
+
+# Historical documentation examples, mock configuration and integration controller
+1a29296d9dd501e38bc821d497edb73906874d27:man/syncthing-rest-api.7:generic-api-key:181
+241864b43c24dff2de6e2a770854a688dd89a98a:src/app/mock/mock-config.ts:generic-api-key:60
+3bfd41c48b5b4cc86aa580abb7a956c149be1d34:man/syncthing-rest-api.7:generic-api-key:195
+838b2a6a3424aec989dcb37d38eeae7adb32d8d3:src/app/in-memory-config-data.service.ts:generic-api-key:65
+aee4b10d3ac6399f3b0872e55a0a859aeed0c355:man/syncthing-rest-api.7:generic-api-key:181
+aee4b10d3ac6399f3b0872e55a0a859aeed0c355:man/syncthing-rest-api.7:generic-api-key:444
+c3d07d60ca2ca412985def50258593e4b346f2dd:internal/rc/rc.go:generic-api-key:33
+d855abf8b02bc8805cbc04487a4ab90a3b935b1d:man/syncthing-rest-api.7:generic-api-key:141
+db5264665539f166839fb06d6487d7552b7bb0d7:man/syncthing-rest-api.7:generic-api-key:141
+eefcecc7ce2ea2f8dacd3762a484e9de546574fb:man/syncthing-rest-api.7:generic-api-key:111
+
+# Historical browser-side Google Maps identifiers
+aec91d8f326d1ed1191fa69914f61a223aa10655:cmd/ursrv/static/index.html:gcp-api-key:20
+be1744a4818a7f1e133172e657b337ac38f9157d:cmd/strelaypoolsrv/gui/index.html:gcp-api-key:190
+
+# Historical public integration/PostgreSQL fixtures and TLS cipher-selection self-test
+1a1f118f1a1fe9e40d43921ce234c0aa64fcfe54:integration/h4/key.pem:private-key:1
+473df1bd190d3757c8853db44ef8d44837427546:integration/h1/key.pem:private-key:1
+473df1bd190d3757c8853db44ef8d44837427546:integration/h2/key.pem:private-key:1
+473df1bd190d3757c8853db44ef8d44837427546:integration/h3/key.pem:private-key:1
+8519a24ba604f10edd0ac970040a2f8ec4891df7:lib/tlsutil/tlsutil.go:private-key:284
+969d7c802d2fee87b4645c2a96b71dc068e287e9:Godeps/_workspace/src/github.com/lib/pq/certs/postgresql.key:private-key:1
+969d7c802d2fee87b4645c2a96b71dc068e287e9:Godeps/_workspace/src/github.com/lib/pq/certs/server.key:private-key:1
+c08ce5c571755725b262c495becc317a3a2bd4c9:integration/f1/key.pem:private-key:1
+c08ce5c571755725b262c495becc317a3a2bd4c9:integration/f2/key.pem:private-key:1
+ce5ad296ae02e1fdf95c43d1597b2a562db7219e:integration/f1/https-key.pem:private-key:1
+ce5ad296ae02e1fdf95c43d1597b2a562db7219e:integration/f2/https-key.pem:private-key:1
+ce5ad296ae02e1fdf95c43d1597b2a562db7219e:integration/h1/https-key.pem:private-key:1
+ce5ad296ae02e1fdf95c43d1597b2a562db7219e:integration/h2/https-key.pem:private-key:1
+ce5ad296ae02e1fdf95c43d1597b2a562db7219e:integration/h3/https-key.pem:private-key:1
+ce5ad296ae02e1fdf95c43d1597b2a562db7219e:integration/h4/https-key.pem:private-key:1
