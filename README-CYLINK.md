@@ -24,3 +24,18 @@ Version string: `v2.1.7-cylink.2`. License: MPL-2.0, like Syncthing. Build the l
 example on Windows with llvm-mingw:
 
     CGO_ENABLED=1 CC=x86_64-w64-mingw32-clang go build -buildmode=c-shared -o cysyncthing.dll ./cmd/libsyncthing
+
+## Repository checks
+
+Run Gitleaks 8.30.1 or later against the local Git history and working directory:
+
+    gitleaks git --log-opts="--all" --redact .
+    gitleaks dir --redact .
+
+`.gitleaks.toml` extends the default rules with exceptions for the known public
+test keys inherited from Syncthing v2.1.7. Each exception requires the expected
+file path and either the known PEM body prefix or the exact API key. These test
+keys must never be used in production.
+Keep credentials in local `.env` files, which Git ignores.
+
+`.claude/settings.json` disables Claude Code's commit attribution for this project.

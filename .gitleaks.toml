@@ -1,0 +1,103 @@
+title = "CyLink-Syncthing secret scanning"
+
+[extend]
+useDefault = true
+
+# These public fixtures are unchanged from Syncthing v2.1.7.
+# Match both the exact fixture path and its known key prefix. Other values
+# in these files and new private keys must still be reported.
+[[rules]]
+id = "private-key"
+
+[[rules.allowlists]]
+description = "Public Syncthing v2.1.7 test key"
+condition = "AND"
+paths = [
+    '''(^|/)lib/api/testdata/config/https-key\.pem$''',
+    '''(^|/)test/h1/https-key\.pem$''',
+]
+regexTarget = "secret"
+regexes = ['''(?m)^MIIG5AIBAAKCAYEApkr\+yNvpm5VUc\+\+jvsKnkTwt\+LOd\+ghYlGhf8xzMT32IPIVm\r?$''']
+
+[[rules.allowlists]]
+description = "Public Syncthing v2.1.7 test key"
+condition = "AND"
+paths = [
+    '''(^|/)lib/api/testdata/config/key\.pem$''',
+    '''(^|/)test/h1/key\.pem$''',
+]
+regexTarget = "secret"
+regexes = ['''(?m)^MIIG5AIBAAKCAYEArDOcd5ftR7SnalxF1ckU3lDQpgfMIPhFDU//4dvdSSFevrMu\r?$''']
+
+[[rules.allowlists]]
+description = "Public Syncthing v2.1.7 test key"
+condition = "AND"
+paths = [
+    '''(^|/)lib/signature/signature_test\.go$''',
+]
+regexTarget = "secret"
+regexes = ['''(?m)^MIHbAgEBBEFGXB1IgefFF6kSyE17xIAU7fDIn07sPnGf1kLOCVrEZyUbnAmNFk8u\r?$''']
+
+[[rules.allowlists]]
+description = "Public Syncthing v2.1.7 test key"
+condition = "AND"
+paths = [
+    '''(^|/)test/h2/https-key\.pem$''',
+]
+regexTarget = "secret"
+regexes = ['''(?m)^MIIEogIBAAKCAQEA3cXEt9HhLg/HyqJDLHi8wSUl71y9ByOn99wCxu3C4vXF2Qbq\r?$''']
+
+[[rules.allowlists]]
+description = "Public Syncthing v2.1.7 test key"
+condition = "AND"
+paths = [
+    '''(^|/)test/h2/key\.pem$''',
+]
+regexTarget = "secret"
+regexes = ['''(?m)^MIGkAgEBBDBz4/RQhZfObYcjS4t5bZthw0Pj6YliqI357mdB6hfiQgMdTB8v7jnO\r?$''']
+
+[[rules.allowlists]]
+description = "Public Syncthing v2.1.7 test key"
+condition = "AND"
+paths = [
+    '''(^|/)test/h3/https-key\.pem$''',
+]
+regexTarget = "secret"
+regexes = ['''(?m)^MIIG4wIBAAKCAYEAsSGvi4L0ni/ANJdAK\+Ip8kGWf4uFCEefzEESLjGp52ZhteR6\r?$''']
+
+[[rules.allowlists]]
+description = "Public Syncthing v2.1.7 test key"
+condition = "AND"
+paths = [
+    '''(^|/)test/h3/key\.pem$''',
+]
+regexTarget = "secret"
+regexes = ['''(?m)^MIIG5AIBAAKCAYEAypziXAfAGG5mEwTIo\+dUt3a4SxKnCVWfTXq7RF5ukCdz3jRR\r?$''']
+
+[[rules.allowlists]]
+description = "Public Syncthing v2.1.7 test key"
+condition = "AND"
+paths = [
+    '''(^|/)test/h4/https-key\.pem$''',
+]
+regexTarget = "secret"
+regexes = ['''(?m)^MIIG4wIBAAKCAYEAoInXsp7qCDHzdj0e1nz1r0Y52DbjaeVNQuRswH6ysVWh5H6b\r?$''']
+
+[[rules.allowlists]]
+description = "Public Syncthing v2.1.7 test key"
+condition = "AND"
+paths = [
+    '''(^|/)test/h4/key\.pem$''',
+]
+regexTarget = "secret"
+regexes = ['''(?m)^MIIG4wIBAAKCAYEA4nE2FPVQkfMStJms0SUEjSi5qUC4I2\+aCFD\+q6rLJHhgzdvj\r?$''']
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Public API key used by Syncthing's integration test process controller"
+condition = "AND"
+paths = ['''(^|/)lib/rc/rc\.go$''']
+regexTarget = "secret"
+regexes = ['''^592A47BC-A7DF-4C2F-89E0-A80B3E5094EE$''']
