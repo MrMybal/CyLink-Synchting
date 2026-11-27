@@ -31,6 +31,7 @@ import (
 	"log/slog"
 	"net"
 	"os"
+	"path/filepath"
 	"sync"
 	"time"
 	"unsafe"
@@ -38,12 +39,13 @@ import (
 	"github.com/gofrs/flock"
 	"github.com/thejerf/suture/v4"
 
-	"github.com/syncthing/syncthing/cmd/syncthing/generate"
 	"github.com/syncthing/syncthing/internal/slogutil"
 	"github.com/syncthing/syncthing/lib/build"
+	"github.com/syncthing/syncthing/lib/config"
 	"github.com/syncthing/syncthing/lib/cylinkbridge"
 	"github.com/syncthing/syncthing/lib/cylinkinproc"
 	"github.com/syncthing/syncthing/lib/events"
+	"github.com/syncthing/syncthing/lib/fs"
 	"github.com/syncthing/syncthing/lib/locations"
 	"github.com/syncthing/syncthing/lib/protocol"
 	"github.com/syncthing/syncthing/lib/svcutil"
@@ -100,7 +102,7 @@ var (
 	lastErr  string
 	// everStarted is only used by startApp, which never runs concurrently with itself.
 	everStarted bool
-	logs     = &logHub{}
+	logs        = &logHub{}
 )
 
 func startApp(opts startOptions) (*runner, error) {
@@ -279,18 +281,47 @@ func cyst_free(p unsafe.Pointer) {
 	C.free(p)
 }
 
+// generateHome creates the identity and a default configuration, synchronously and completely
+// before returning. (cmd/syncthing/generate runs the configuration service in a goroutine that
+// saves config.xml once more when it stops, after Generate has returned: in a library that late
+// save races with the host writing its own configuration into config.xml.)
+func generateHome(dir string) error {
+	if err := syncthing.EnsureDir(dir, 0o700); err != nil {
+		return err
+	}
+	certFile, keyFile := filepath.Join(dir, "cert.pem"), filepath.Join(dir, "key.pem")
+	cert, err := tls.LoadX509KeyPair(certFile, keyFile)
+	if err != nil {
+		if cert, err = syncthing.GenerateCertificate(certFile, keyFile); err != nil {
+			return fmt.Errorf("create certificate: %w", err)
+		}
+	}
+	myID := protocol.NewDeviceID(cert.Certificate[0])
+	cfgFile := filepath.Join(dir, "config.xml")
+	if _, _, err := config.Load(cfgFile, myID, events.NoopLogger); err == nil {
+		return nil
+	} else if !fs.IsNotExist(err) {
+		return fmt.Errorf("load config: %w", err)
+	}
+	cfg, err := syncthing.DefaultConfig(cfgFile, myID, events.NoopLogger, true)
+	if err != nil {
+		return fmt.Errorf("create config: %w", err)
+	}
+	return cfg.Save()
+}
+
 //export cyst_generate
 func cyst_generate(home *C.char, deviceOut **C.char, errOut **C.char) C.int {
 	dir := C.GoString(home)
-	certFile, keyFile := dir+string(os.PathSeparator)+"cert.pem", dir+string(os.PathSeparator)+"key.pem"
+	certFile, keyFile := filepath.Join(dir, "cert.pem"), filepath.Join(dir, "key.pem")
 	_, certErr := os.Stat(certFile)
-	_, cfgErr := os.Stat(dir + string(os.PathSeparator) + "config.xml")
+	_, cfgErr := os.Stat(filepath.Join(dir, "config.xml"))
 	if certErr != nil || cfgErr != nil {
 		if running() {
 			setError(errOut, errors.New("cannot generate while Syncthing runs"))
 			return resultError
 		}
-		if err := generate.Generate(dir, "", "", true); err != nil {
+		if err := generateHome(dir); err != nil {
 			setError(errOut, err)
 			return resultError
 		}
